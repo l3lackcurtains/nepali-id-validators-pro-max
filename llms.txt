@@ -1,0 +1,167 @@
+# nepali-id-validators-pro-max — LLM cheat sheet
+
+> Nepal ID format validators — citizenship, PAN, VAT, passport, driving license, national ID. Pure regex + parsers + canonical formatters with Devanagari-digit input tolerance.
+> Format-only validation (not issuance). Zero deps. ESM + CJS. TypeScript-first.
+
+## TL;DR
+
+| You want… | Call |
+|---|---|
+| Validate citizenship | `isValidCitizenship("12-01-78-12345")` → true |
+| Validate PAN / VAT | `isValidPAN("301234567")` / `isValidVAT(...)` |
+| Validate passport (MRP or e-passport) | `isValidPassport("M1234567")` / `isValidPassport("PA1234567")` |
+| Validate driving license | `isValidDrivingLicense("01-04-12345678")` |
+| Validate national ID | `isValidNID("123-456-789-12")` |
+| Parse + structure | `parseCitizenship`, `parsePAN`, `parsePassport`, `parseDrivingLicense`, `parseNID` |
+| Canonical render | `formatCitizenship`, `formatPAN`, `formatPassport`, `formatDrivingLicense`, `formatNID` |
+| Auto-detect type | `detectIDType("PA1234567")` → `"passport"` |
+
+## Mental model (6 rules)
+
+1. **Format only — never issuance.** Real verification needs CDO / IRD / DoP / DoTM / NIDMC databases. We do regex + structural checks.
+2. **Devanagari digits normalised.** Input `१२३४५६७८९` validates identically to `123456789`.
+3. **Separators normalised.** `-` / `/` / spaces accepted; canonical output uses `-`.
+4. **DL requires province `[1, 7]` (post-2017 spec).** Disambiguates from citizenship.
+5. **NID requires bare 11 digits OR canonical `XXX-XXX-XXX-XX`.** Off-canonical groupings collide with citizenship/DL formats.
+6. **`detectIDType` is best-effort.** Order: passport → NID → PAN → DL → citizenship. Prefer specific `isValid*` when type is known.
+
+## ID format reference
+
+| ID | Format | Example |
+|---|---|---|
+| Citizenship | 2-4 numeric groups, first = district [1, 77] | `12-01-78-12345` |
+| PAN / VAT | 9 digits | `301234567` |
+| Passport MRP | 1 letter + 7 digits | `M1234567` |
+| Passport e-passport | `PA` + 7 digits | `PA1234567` |
+| Driving license | 3-4 numeric groups, first = province [1, 7], last ≥ 5 digits | `01-04-12345678` |
+| NID | 11 digits, optionally `XXX-XXX-XXX-XX` | `123-456-789-12` |
+
+## Type signatures (verbatim)
+
+```ts
+type IDType = "citizenship" | "pan" | "vat" | "passport" | "driving-license" | "nid";
+
+interface CitizenshipDetails {
+  raw: string;
+  canonical: string;
+  groups: readonly string[];
+  districtCode?: number;
+  sequence: string;
+}
+
+interface PANDetails {
+  raw: string;
+  digits: string;  // 9 ASCII digits
+}
+
+interface PassportDetails {
+  raw: string;
+  canonical: string;
+  type: "MRP" | "e-passport";
+  prefix: string;
+  sequence: string;
+}
+
+interface DrivingLicenseDetails {
+  raw: string;
+  canonical: string;
+  groups: readonly string[];
+  provinceCode?: number;  // always 1-7 when accepted
+  sequence: string;
+}
+
+interface NIDDetails {
+  raw: string;
+  digits: string;     // canonical 11-digit form
+  formatted: string;  // hyphenated XXX-XXX-XXX-XX
+}
+
+// Citizenship
+function isValidCitizenship(input: unknown): boolean;
+function parseCitizenship(input: unknown): CitizenshipDetails | null;
+function formatCitizenship(details: CitizenshipDetails): string;
+
+// PAN / VAT (VAT shares format)
+function isValidPAN(input: unknown): boolean;
+const isValidVAT: typeof isValidPAN;
+function parsePAN(input: unknown): PANDetails | null;
+const parseVAT: typeof parsePAN;
+function formatPAN(details: PANDetails): string;
+const formatVAT: typeof formatPAN;
+
+// Passport
+function isValidPassport(input: unknown): boolean;
+function parsePassport(input: unknown): PassportDetails | null;
+function formatPassport(details: PassportDetails): string;
+
+// Driving license
+function isValidDrivingLicense(input: unknown): boolean;
+function parseDrivingLicense(input: unknown): DrivingLicenseDetails | null;
+function formatDrivingLicense(details: DrivingLicenseDetails): string;
+
+// NID
+function isValidNID(input: unknown): boolean;
+function parseNID(input: unknown): NIDDetails | null;
+function formatNID(details: NIDDetails): string;
+
+// Detection
+function detectIDType(input: unknown): IDType | null;
+```
+
+## Common patterns
+
+### KYC form validation
+
+```ts
+const errors = [];
+if (!isValidCitizenship(form.citizenship)) errors.push("citizenship");
+if (form.pan && !isValidPAN(form.pan)) errors.push("pan");
+if (form.passport && !isValidPassport(form.passport)) errors.push("passport");
+```
+
+### Universal "any Nepal ID" intake
+
+```ts
+const t = detectIDType(input);
+if (!t) throw new Error("Unrecognised");
+```
+
+### Normalise to canonical for storage
+
+```ts
+const r = parseCitizenship(userInput);
+if (r) await db.update({ citizenship: formatCitizenship(r) });
+```
+
+## Anti-patterns
+
+| Don't | Do |
+|---|---|
+| Assume `isValid*` confirms issuance | It's format-only — confirm via the issuing authority's database |
+| Hand-roll regex for PAN | `isValidPAN()` (Devanagari + separator tolerant) |
+| Use `parseDrivingLicense` for pre-2017 IDs | Rejected — first group must be province (1-7); old DLs need a different validator |
+| Accept arbitrary NID groupings | Only bare 11 digits or `XXX-XXX-XXX-XX` accepted |
+
+## Imports cheat sheet
+
+```ts
+import {
+  // Citizenship
+  isValidCitizenship, parseCitizenship, formatCitizenship,
+  // PAN / VAT
+  isValidPAN, isValidVAT, parsePAN, parseVAT, formatPAN, formatVAT,
+  // Passport
+  isValidPassport, parsePassport, formatPassport,
+  // Driving license
+  isValidDrivingLicense, parseDrivingLicense, formatDrivingLicense,
+  // NID
+  isValidNID, parseNID, formatNID,
+  // Detection
+  detectIDType,
+} from "nepali-id-validators-pro-max";
+
+import type {
+  IDType, CitizenshipDetails, PANDetails, PassportDetails,
+  DrivingLicenseDetails, NIDDetails,
+} from "nepali-id-validators-pro-max";
+```

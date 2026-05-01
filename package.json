@@ -1,0 +1,70 @@
+{
+  "name": "nepali-id-validators-pro-max",
+  "version": "1.0.0",
+  "description": "🪪 Nepal ID format validators — citizenship, PAN, VAT, passport, driving license, national ID. Pure regex + parsers + canonical formatters with Devanagari-digit input tolerance.",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "llms.txt",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsup",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit",
+    "prepublishOnly": "npm run typecheck && npm run test && npm run build"
+  },
+  "keywords": [
+    "nepali",
+    "nepal",
+    "kyc",
+    "validator",
+    "id-validator",
+    "citizenship",
+    "pan",
+    "vat",
+    "passport",
+    "driving-license",
+    "national-id",
+    "nid",
+    "ird",
+    "fintech",
+    "compliance",
+    "devanagari",
+    "regex",
+    "typescript",
+    "nepali-id-validators-pro-max"
+  ],
+  "author": "l3lackcurtains",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/l3lackcurtains/nepali-id-validators-pro-max.git"
+  },
+  "bugs": {
+    "url": "https://github.com/l3lackcurtains/nepali-id-validators-pro-max/issues"
+  },
+  "homepage": "https://github.com/l3lackcurtains/nepali-id-validators-pro-max#readme",
+  "engines": {
+    "node": ">=14"
+  },
+  "devDependencies": {
+    "tsup": "^8.0.0",
+    "typescript": "^5.4.0",
+    "vitest": "^1.6.0"
+  }
+}
