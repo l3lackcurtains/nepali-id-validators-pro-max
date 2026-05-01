@@ -6,6 +6,11 @@
  * in IRD's internal model. This package exposes both `isValidPAN` and
  * `isValidVAT` for clarity at call sites; they both accept the same format.
  *
+ * Some third-party tax guides describe an internal IRD check digit, but the
+ * algorithm has not been published. This validator therefore checks the
+ * 9-digit shape only — definitive verification requires hitting the IRD's
+ * own taxpayer-lookup endpoint.
+ *
  * @example
  * isValidPAN("301234567");      // true
  * isValidPAN("3012345678");     // false (too long)
@@ -36,14 +41,12 @@ export const isValidVAT = isValidPAN;
 /** Parse a PAN string; returns `null` on bad format. */
 export function parsePAN(input: unknown): PANDetails | null {
   if (typeof input !== "string") return null;
-  // Reject if any non-digit, non-separator char would survive normalisation.
-  // Compare digit count vs the canonicalised input minus separators.
-  const stripped = input.replace(/[\s-/]/g, "");
-  // Need exactly 9 chars after Devanagari→ASCII transliteration AND no other chars.
-  const digits = digitsOnly(stripped);
+  const trimmed = input.trim();
+  // PAN is printed as 9 bare digits — separators would collide with citizenship's
+  // grouped form (e.g. "01-78-12345" strips to 9 digits but is a citizenship #).
+  if (!/^[\d०-९]+$/u.test(trimmed)) return null;
+  const digits = digitsOnly(trimmed);
   if (digits.length !== PAN_DIGIT_COUNT) return null;
-  // Make sure stripped only contained digit-or-Devanagari-digit chars.
-  if (!/^[\d०-९]+$/u.test(stripped)) return null;
   return {
     raw: input,
     digits,

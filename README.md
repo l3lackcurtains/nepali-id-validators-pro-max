@@ -54,14 +54,15 @@ import {
 isValidCitizenship("12-01-78-12345");   // true
 isValidPAN("301234567");                  // true
 isValidVAT("301234567");                  // true (alias of PAN)
-isValidPassport("M1234567");              // true (MRP)
+isValidPassport("M1234567");              // true (MRP, letter + digits)
+isValidPassport("11936491");              // true (MRP, all-numeric)
 isValidPassport("PA1234567");             // true (e-passport)
-isValidDrivingLicense("01-04-12345678"); // true
-isValidNID("123-456-789-12");             // true
+isValidDrivingLicense("12-04-12345678"); // true (district 12)
+isValidNID("1234567890");                 // true (10 bare digits)
 
 detectIDType("PA1234567");                 // "passport"
 detectIDType("12-01-78-12345");            // "citizenship"
-detectIDType("01-04-12345678");            // "driving-license"
+detectIDType("12-04-12345678");            // "driving-license" (8-digit sequence)
 ```
 
 ---
@@ -72,9 +73,10 @@ detectIDType("01-04-12345678");            // "driving-license"
 |---|---|
 | **Format only — never issuance.** | Real verification needs CDO / IRD / DoP / DoTM / NIDMC databases. We do regex + structural checks. |
 | **Devanagari digits are normalised.** | A user typing `१२३` should validate identically to `123`. |
-| **Separators are normalised.** | `-`, `/`, and spaces are all accepted; canonical output uses `-`. |
-| **DL requires province `[1, 7]`.** | Post-2017 smart-card spec. Disambiguates from citizenship (district codes go up to 77). |
-| **NID requires bare 11 digits or canonical `XXX-XXX-XXX-XX`.** | Off-canonical groupings collide with citizenship and DL formats. |
+| **Separators are normalised** (where used). | Citizenship and DL accept `-`, `/`, spaces; canonical output uses `-`. |
+| **DL and citizenship both use district code `[1, 77]`.** | DL is disambiguated by sequence length (last group ≥ 7 digits); citizenship sequences are typically shorter. |
+| **NID is bare 10 digits.** | The government publishes no canonical separator format, so any grouping would collide with citizenship/DL. |
+| **PAN is bare 9 digits.** | No separators — they would collide with grouped citizenship numbers. |
 | **`detectIDType` is best-effort.** | Prefer the specific `isValid*` when you know the type. |
 
 ---
@@ -84,11 +86,11 @@ detectIDType("01-04-12345678");            // "driving-license"
 | ID | Format | Example |
 |---|---|---|
 | **Citizenship** | 2-4 numeric groups, first = district code [1, 77] | `12-01-78-12345` |
-| **PAN / VAT** | 9 ASCII digits | `301234567` |
-| **Passport (MRP)** | 1 letter + 7 digits | `M1234567` |
-| **Passport (e-passport)** | `PA` + 7 digits | `PA1234567` |
-| **Driving license** | 3-4 numeric groups, first = province [1, 7], last ≥ 5 digits | `01-04-12345678` |
-| **NID** | 11 digits, optionally `XXX-XXX-XXX-XX` | `123-456-789-12` |
+| **PAN / VAT** | 9 bare digits (no separators) | `301234567` |
+| **Passport (MRP)** | 0 or 1 uppercase letter + 7-8 digits | `M1234567`, `11936491` |
+| **Passport (e-passport)** | 2 uppercase letters + 6-8 digits | `PA1234567` |
+| **Driving license** | 2-4 numeric groups, first = district [1, 77], last ≥ 7 digits | `12-04-12345678` |
+| **NID** | 10 bare digits (no separators) | `1234567890` |
 
 ---
 
@@ -142,7 +144,7 @@ detectIDType("01-04-12345678");            // "driving-license"
 | `parseDrivingLicense(input)` | `DrivingLicenseDetails \| null` |
 | `formatDrivingLicense(details)` | Canonical hyphenated string |
 
-`DrivingLicenseDetails`: `{ raw, canonical, groups, provinceCode, sequence }`
+`DrivingLicenseDetails`: `{ raw, canonical, groups, districtCode, sequence }`
 
 </details>
 
@@ -151,11 +153,11 @@ detectIDType("01-04-12345678");            // "driving-license"
 
 | Function | Description |
 |---|---|
-| `isValidNID(input)` | Boolean (11 digits or `XXX-XXX-XXX-XX`) |
+| `isValidNID(input)` | Boolean (bare 10 digits — no separators) |
 | `parseNID(input)` | `NIDDetails \| null` |
-| `formatNID(details)` | `XXX-XXX-XXX-XX` form |
+| `formatNID(details)` | Bare 10-digit string |
 
-`NIDDetails`: `{ raw, digits, formatted }`
+`NIDDetails`: `{ raw, digits }`
 
 </details>
 
@@ -220,7 +222,7 @@ PRs welcome. Common contributions:
 
 - Edge-case formats discovered in the wild (older citizenship layouts, regional CDO variants)
 - Pre-2017 driving license format (separate `parseLegacyDrivingLicense`)
-- Checksum logic if NIDMC ever publishes one for NID
+- Checksum logic if NIDMC / IRD ever publish one for NID or PAN
 
 ```bash
 npm install

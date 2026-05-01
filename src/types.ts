@@ -35,9 +35,17 @@ export interface CitizenshipDetails {
 export interface PassportDetails {
   readonly raw: string;
   readonly canonical: string;
-  /** `"MRP"` (1 letter + 7 digits) or `"e-passport"` (PA + 7 digits). */
+  /**
+   * `"MRP"` for Machine-Readable Passports (letter prefix + digits, or all-numeric
+   * legacy forms), `"e-passport"` for biometric passports (one or two letter prefix
+   * + digits). The exact issuing rules are not publicly documented, so the
+   * boundary is heuristic: anything with no letter or a single-letter prefix is
+   * tagged MRP; anything with a 2-letter prefix is tagged e-passport.
+   */
   readonly type: "MRP" | "e-passport";
+  /** Letter prefix (may be empty for all-numeric MRPs). */
   readonly prefix: string;
+  /** Numeric portion. */
   readonly sequence: string;
 }
 
@@ -46,8 +54,8 @@ export interface DrivingLicenseDetails {
   readonly raw: string;
   readonly canonical: string;
   readonly groups: readonly string[];
-  /** First segment interpreted as a province code (1-7) when 1-2 digits and in range. */
-  readonly provinceCode?: number;
+  /** First segment interpreted as a district code (1-77). */
+  readonly districtCode: number;
   /** Last segment is conventionally the issued sequence number. */
   readonly sequence: string;
 }
@@ -55,10 +63,8 @@ export interface DrivingLicenseDetails {
 /** Result of `parseNID`. */
 export interface NIDDetails {
   readonly raw: string;
-  /** Canonical 11-digit form (no separators). */
+  /** Canonical 10-digit form (no separators). */
   readonly digits: string;
-  /** Hyphenated display form `XXX-XXX-XXX-XX`. */
-  readonly formatted: string;
 }
 
 /** Result of `parsePAN` / `parseVAT`. */

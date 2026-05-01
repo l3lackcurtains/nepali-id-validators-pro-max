@@ -9,9 +9,10 @@
 |---|---|
 | Validate citizenship | `isValidCitizenship("12-01-78-12345")` → true |
 | Validate PAN / VAT | `isValidPAN("301234567")` / `isValidVAT(...)` |
-| Validate passport (MRP or e-passport) | `isValidPassport("M1234567")` / `isValidPassport("PA1234567")` |
-| Validate driving license | `isValidDrivingLicense("01-04-12345678")` |
-| Validate national ID | `isValidNID("123-456-789-12")` |
+| Validate passport (MRP, all-numeric or letter+digits) | `isValidPassport("M1234567")` / `isValidPassport("11936491")` |
+| Validate passport (e-passport, 2-letter prefix) | `isValidPassport("PA1234567")` |
+| Validate driving license | `isValidDrivingLicense("12-04-12345678")` |
+| Validate national ID | `isValidNID("1234567890")` |
 | Parse + structure | `parseCitizenship`, `parsePAN`, `parsePassport`, `parseDrivingLicense`, `parseNID` |
 | Canonical render | `formatCitizenship`, `formatPAN`, `formatPassport`, `formatDrivingLicense`, `formatNID` |
 | Auto-detect type | `detectIDType("PA1234567")` → `"passport"` |
@@ -20,9 +21,9 @@
 
 1. **Format only — never issuance.** Real verification needs CDO / IRD / DoP / DoTM / NIDMC databases. We do regex + structural checks.
 2. **Devanagari digits normalised.** Input `१२३४५६७८९` validates identically to `123456789`.
-3. **Separators normalised.** `-` / `/` / spaces accepted; canonical output uses `-`.
-4. **DL requires province `[1, 7]` (post-2017 spec).** Disambiguates from citizenship.
-5. **NID requires bare 11 digits OR canonical `XXX-XXX-XXX-XX`.** Off-canonical groupings collide with citizenship/DL formats.
+3. **Separators normalised** (where used). Citizenship and DL accept `-` / `/` / spaces; canonical output uses `-`. PAN and NID are bare digits — separators rejected.
+4. **DL and citizenship both use district code `[1, 77]`.** DL is disambiguated by sequence length: last group must be ≥ 7 digits. Citizenship sequences are typically shorter.
+5. **NID is bare 10 digits.** No government canonical separator format exists; grouped 10-digit strings would collide with citizenship/DL.
 6. **`detectIDType` is best-effort.** Order: passport → NID → PAN → DL → citizenship. Prefer specific `isValid*` when type is known.
 
 ## ID format reference
@@ -30,11 +31,11 @@
 | ID | Format | Example |
 |---|---|---|
 | Citizenship | 2-4 numeric groups, first = district [1, 77] | `12-01-78-12345` |
-| PAN / VAT | 9 digits | `301234567` |
-| Passport MRP | 1 letter + 7 digits | `M1234567` |
-| Passport e-passport | `PA` + 7 digits | `PA1234567` |
-| Driving license | 3-4 numeric groups, first = province [1, 7], last ≥ 5 digits | `01-04-12345678` |
-| NID | 11 digits, optionally `XXX-XXX-XXX-XX` | `123-456-789-12` |
+| PAN / VAT | 9 bare digits | `301234567` |
+| Passport MRP | 0 or 1 uppercase letter + 7-8 digits | `M1234567`, `11936491` |
+| Passport e-passport | 2 uppercase letters + 6-8 digits | `PA1234567` |
+| Driving license | 2-4 numeric groups, first = district [1, 77], last ≥ 7 digits | `12-04-12345678` |
+| NID | 10 bare digits (no separators) | `1234567890` |
 
 ## Type signatures (verbatim)
 
@@ -66,14 +67,13 @@ interface DrivingLicenseDetails {
   raw: string;
   canonical: string;
   groups: readonly string[];
-  provinceCode?: number;  // always 1-7 when accepted
-  sequence: string;
+  districtCode: number;  // always 1-77 when accepted
+  sequence: string;       // last group, ≥ 7 digits
 }
 
 interface NIDDetails {
   raw: string;
-  digits: string;     // canonical 11-digit form
-  formatted: string;  // hyphenated XXX-XXX-XXX-XX
+  digits: string;     // bare 10-digit ASCII form
 }
 
 // Citizenship
@@ -139,8 +139,9 @@ if (r) await db.update({ citizenship: formatCitizenship(r) });
 |---|---|
 | Assume `isValid*` confirms issuance | It's format-only — confirm via the issuing authority's database |
 | Hand-roll regex for PAN | `isValidPAN()` (Devanagari + separator tolerant) |
-| Use `parseDrivingLicense` for pre-2017 IDs | Rejected — first group must be province (1-7); old DLs need a different validator |
-| Accept arbitrary NID groupings | Only bare 11 digits or `XXX-XXX-XXX-XX` accepted |
+| Use `parseDrivingLicense` for pre-2017 IDs | Last group must be ≥ 7 digits; old DLs need a different validator |
+| Pass NID with separators | Rejected — NID is bare 10 digits only (strip separators yourself) |
+| Pass PAN with separators | Rejected — PAN is bare 9 digits; would collide with grouped citizenship |
 
 ## Imports cheat sheet
 
