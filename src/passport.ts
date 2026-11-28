@@ -4,7 +4,7 @@
  * Nepal Department of Passport has issued several passport book formats over
  * the years. The exact numbering rules are not publicly documented, so this
  * validator uses a permissive shape derived from observed samples and ICAO
- * 9303 (which allows up to 9 alphanumeric characters total):
+ * 9303:
  *
  *  - **MRP (Machine-Readable Passport):** 0 or 1 uppercase letter + 7-8 digits.
  *    Examples: `M1234567`, `N12345678`, `11936491` (legacy all-numeric).
@@ -12,8 +12,13 @@
  *    The widely-cited `PA` prefix is unverified; any 2-letter prefix is
  *    accepted to cover undocumented variants.
  *
- * Devanagari digits and lowercase letters are normalised on input; whitespace
- * is stripped.
+ * ICAO 9303 gives the document number 9 characters; the MRP shapes above
+ * stay inside that budget, while the 2-letter e-passport shape can reach 10
+ * characters. That extra length is accepted on purpose — being lenient here
+ * costs little, whereas rejecting a real passport number costs a customer.
+ *
+ * Devanagari and full-width digits and lowercase letters are normalised on
+ * input; whitespace is stripped.
  *
  * @example
  * isValidPassport("M1234567");    // true (MRP, letter + 7 digits)

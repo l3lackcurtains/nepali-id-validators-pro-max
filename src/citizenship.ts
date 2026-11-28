@@ -2,17 +2,25 @@
  * Citizenship number (नागरिकता नम्बर) format validation.
  *
  * Nepal citizenship certificates are issued by the District Administration
- * Office (CDO). The number on the certificate has been formatted differently
- * across eras and CDOs, but the on-the-ground reality is:
+ * Office (CDO). The Citizenship Rules (नागरिकता नियमावली) build the number
+ * from four parts:
+ *
+ *  - **district code** (१ .. ७७)
+ *  - **office code** — the DAO / area office inside that district
+ *  - **the last two digits of the year of issue** (e.g. `८३` for 2083 BS)
+ *  - **the serial number**
+ *
+ * e.g. `12-01-83-70001`. The exact layout has changed across eras and
+ * offices, so this validator accepts a broad shape:
  *
  *  - **2 to 4 numeric groups** separated by `-` or `/` (sometimes spaces)
  *  - **First group is the issuing district code** (1 .. 77)
  *  - **Last group is the issued sequence number** (1+ digits)
- *  - Middle groups encode municipality / ward / year — varies by office
+ *  - Middle groups encode office / year — varies by office
  *  - Total digit count: 5 to 16 (commonly 8-12)
  *
  * This validator accepts any string matching that broad pattern. Devanagari
- * digits are normalised on input.
+ * and full-width digits are normalised on input.
  *
  * @example
  * isValidCitizenship("12-01-78-12345");        // true

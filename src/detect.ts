@@ -3,7 +3,7 @@
  *
  * Tries the validators in a deliberate order:
  *   1. **passport** — letter prefix + 7-8 digits, or all-numeric 7-8 digits
- *   2. **NID** — 10 digits (with optional separators)
+ *   2. **NID** — 10 bare digits (separators are rejected)
  *   3. **PAN/VAT** — exactly 9 digits (returned as `"pan"` since PAN/VAT share the field)
  *   4. **driving-license** — 2-4 numeric groups, first in [1, 77], last ≥ 7 digits
  *   5. **citizenship** — 2-4 numeric groups, first in [1, 77]

@@ -7,7 +7,7 @@
  *
  *  - bare 10 digits (`1234567890`)
  *  - leading/trailing whitespace (trimmed)
- *  - Devanagari digits (normalised to ASCII)
+ *  - Devanagari and full-width digits (normalised to ASCII)
  *
  * Separators (`-` / `/` / inner spaces) are **not** accepted: the government
  * publishes no canonical separator grouping, and 10-digit grouped strings

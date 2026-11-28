@@ -2,23 +2,26 @@
  * Driving license number format validation (post-2017 smart-card format).
  *
  * The Department of Transport Management (DoTM) issues smart-card licenses
- * with a number formatted as numeric groups joined by `-` or `/`. Per
- * licenseprintcheck.com / merolicense.com / ictbyte.com the canonical form is
- * `XX-XX-XXXXXXX` where the first group is a **district code (1-77)**, the
- * middle group is the issuing-office / vehicle-category code, and the last
- * group is the sequence number.
+ * with a number formatted as numeric groups joined by `-` or `/`. The
+ * canonical layout used by DoTM's own print-status look-ups is
+ * `XX-XX-XXXXXXXX` — two digits, two digits, then an eight-digit serial.
+ * DoTM's look-up tools describe the first pair as the **province** code and
+ * the second pair as the **office** code inside that province; older and
+ * regional layouts differ, so this validator stays permissive:
  *
  *  - **2 to 4 numeric groups** separated by `-` or `/`
- *  - **First group is a district code in [1, 77]** (matches citizenship)
+ *  - **First group is at most 2 digits and its value in [1, 77]** — exposed
+ *    as `districtCode` for backwards compatibility (in the canonical layout
+ *    this pair is the province code, not a district code)
  *  - **Last group must be ≥ 7 digits** — this is the primary disambiguator
  *    from citizenship numbers, whose sequence segments are typically shorter
  *  - Total digit count: 9 to 16 (commonly 11-13)
  *
  * @example
- * isValidDrivingLicense("01-04-12345678");        // true (district 1)
- * isValidDrivingLicense("3-12-34-12345678");      // true (4 groups, district 3)
- * isValidDrivingLicense("12-04-12345678");        // true (district 12 — Sunsari)
- * isValidDrivingLicense("99-04-12345678");        // false (district > 77)
+ * isValidDrivingLicense("01-04-12345678");        // true (first group 01)
+ * isValidDrivingLicense("3-12-34-12345678");      // true (4 groups, first group 3)
+ * isValidDrivingLicense("12-04-12345678");        // true (first group 12)
+ * isValidDrivingLicense("99-04-12345678");        // false (first group > 77)
  * isValidDrivingLicense("01-04-123456");          // false (sequence < 7 digits)
  *
  * parseDrivingLicense("12-04-12345678");

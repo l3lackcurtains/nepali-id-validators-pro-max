@@ -166,7 +166,7 @@ detectIDType("12-04-12345678");            // "driving-license" (8-digit sequenc
 
 | Function | Description |
 |---|---|
-| `detectIDType(input)` | `"passport" \| "nid" \| "pan" \| "driving-license" \| "citizenship" \| null` |
+| `detectIDType(input)` | `IDType` (`"passport" \| "nid" \| "pan" \| "driving-license" \| "citizenship"`) or `null` |
 
 </details>
 

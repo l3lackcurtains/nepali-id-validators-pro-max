@@ -54,7 +54,12 @@ export interface DrivingLicenseDetails {
   readonly raw: string;
   readonly canonical: string;
   readonly groups: readonly string[];
-  /** First segment interpreted as a district code (1-77). */
+  /**
+   * First segment as a number (1-77). In the canonical DoTM layout
+   * `XX-XX-XXXXXXXX` this pair is the province code and the office code
+   * follows in the second segment; the name is kept for backwards
+   * compatibility.
+   */
   readonly districtCode: number;
   /** Last segment is conventionally the issued sequence number. */
   readonly sequence: string;

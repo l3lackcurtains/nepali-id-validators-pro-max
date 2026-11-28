@@ -22,7 +22,8 @@
  * isValidCitizenship("12-01-78-12345");          // true
  * isValidPAN("301234567");                        // true
  * isValidPassport("PA1234567");                   // true → e-passport
- * isValidNID("123-456-789-12");                   // true
+ * isValidNID("1234567890");                       // true
+ * isValidNID("123-456-789-12");                   // false (NID is bare digits)
  * detectIDType("PA1234567");                      // "passport"
  * ```
  */

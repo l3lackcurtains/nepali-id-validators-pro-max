@@ -16,11 +16,12 @@
  * isValidPAN("3012345678");     // false (too long)
  * isValidPAN("30123456a");      // false (non-digit)
  * isValidPAN("३०१२३४५६७");        // true (Devanagari digits)
+ * isValidPAN("３０１２３４５６７");     // true (full-width digits)
  *
  * parsePAN("301234567");        // { digits: "301234567", raw: ... }
  */
 
-import { digitsOnly } from "./digits.js";
+import { normalizeId } from "./digits.js";
 import type { PANDetails } from "./types.js";
 
 const PAN_DIGIT_COUNT = 9;
@@ -28,8 +29,11 @@ const PAN_DIGIT_COUNT = 9;
 /**
  * True if `input` is a valid 9-digit PAN.
  *
- * Accepts whitespace and Devanagari digits but rejects any non-digit
- * char in the resulting normalised form.
+ * Surrounding whitespace and Devanagari / full-width digits are normalised
+ * away; what remains must be exactly nine bare digits. Inner whitespace and
+ * separators (`-`, `/`) are rejected on purpose — stripping them would let a
+ * grouped citizenship number such as `"01-78-12345"` (nine digits once the
+ * separators are removed) pass as a PAN.
  */
 export function isValidPAN(input: unknown): boolean {
   return parsePAN(input) !== null;
@@ -41,15 +45,15 @@ export const isValidVAT = isValidPAN;
 /** Parse a PAN string; returns `null` on bad format. */
 export function parsePAN(input: unknown): PANDetails | null {
   if (typeof input !== "string") return null;
-  const trimmed = input.trim();
-  // PAN is printed as 9 bare digits — separators would collide with citizenship's
-  // grouped form (e.g. "01-78-12345" strips to 9 digits but is a citizenship #).
-  if (!/^[\d०-९]+$/u.test(trimmed)) return null;
-  const digits = digitsOnly(trimmed);
-  if (digits.length !== PAN_DIGIT_COUNT) return null;
+  // Normalise first (Devanagari / full-width digits → ASCII), then match.
+  const normalised = normalizeId(input);
+  // Bare digits only — separators would collide with citizenship's grouped
+  // form (e.g. "01-78-12345" strips to 9 digits but is a citizenship #).
+  if (!/^\d+$/.test(normalised)) return null;
+  if (normalised.length !== PAN_DIGIT_COUNT) return null;
   return {
     raw: input,
-    digits,
+    digits: normalised,
   };
 }
 
