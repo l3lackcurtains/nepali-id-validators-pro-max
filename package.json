@@ -1,6 +1,6 @@
 {
   "name": "nepali-id-validators-pro-max",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "🪪 Nepal ID format validators — citizenship, PAN, VAT, passport, driving license, national ID. Pure regex + parsers + canonical formatters with Devanagari-digit input tolerance.",
   "type": "module",
   "main": "./dist/index.cjs",

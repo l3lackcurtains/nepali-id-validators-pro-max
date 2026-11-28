@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.2.0](https://github.com/l3lackcurtains/nepali-id-validators-pro-max/compare/v1.1.0...v1.2.0) (2026-11-28)
+
+
+### Features
+
+* add validation and parsing for Nepal ID formats ([3f3c0fa](https://github.com/l3lackcurtains/nepali-id-validators-pro-max/commit/3f3c0fa957d1af214c1b3e56d14075a7bbec2c4a))
+* enhance validation and parsing for Nepal ID formats ([4f03bda](https://github.com/l3lackcurtains/nepali-id-validators-pro-max/commit/4f03bda3b6b46c3bfc27deaf3dfd1c556a57914a))
+* modernize toolchain and fix correctness issues for 2026-2027 ([bd0d65d](https://github.com/l3lackcurtains/nepali-id-validators-pro-max/commit/bd0d65d7b461ca05146aa7345724698a7b8f15cc))
+
 ## [1.1.0] - 2026-11-28
 
 ### Added
